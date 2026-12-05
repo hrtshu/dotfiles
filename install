@@ -20,7 +20,10 @@ DOTFILES_FILES=(
     .config/git/ignore:git_ignore
     .local/bin/get-login-pass.sh::700
 )
-DOTFILES_FILES_MAC=(.ssh/config.d/agent:ssh_config_agent:600)
+DOTFILES_FILES_MAC=(
+    .ssh/config.d/agent:ssh_config_agent:600
+    .local/bin/sign-shortcut.sh::700
+)
 
 VIMRUNTIME_REPO="https://github.com/hrtshu/vimrc.git"
 VIMRUNTIME_REPO_SSH="git@github.com:hrtshu/vimrc.git"
