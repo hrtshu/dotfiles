@@ -176,6 +176,38 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 
     # Safari
     defaults write com.apple.Safari.SandboxBroker ShowDevelopMenu -int 1
+
+    # sshd: 公開鍵認証のみにする (パスワード認証を無効化)
+    SSHD_DROPIN="/etc/ssh/sshd_config.d/200-pubkey-only.conf"
+    SSHD_CHANGED=0
+    # drop-in が読まれるよう、Include が無ければ sshd_config 側へ Include を追記する
+    if ! grep -q "^Include /etc/ssh/sshd_config.d/\*" /etc/ssh/sshd_config; then
+        sudo cp /etc/ssh/sshd_config /tmp/sshd_config.dotfiles.bak
+        printf "Include /etc/ssh/sshd_config.d/*\n" | sudo tee -a /etc/ssh/sshd_config > /dev/null
+        SSHD_CHANGED=1
+        if ! sudo /usr/sbin/sshd -t; then
+            sudo cp /tmp/sshd_config.dotfiles.bak /etc/ssh/sshd_config
+            echo "sshd: Include の追記が不正だったため sshd_config を元に戻しました" 1>&2
+            SSHD_CHANGED=0
+        fi
+    fi
+    if ! sudo sh -c 'grep -qx "PasswordAuthentication no" "$1" 2>/dev/null && grep -qx "KbdInteractiveAuthentication no" "$1" 2>/dev/null' _ "$SSHD_DROPIN"; then
+        sudo mkdir -p /etc/ssh/sshd_config.d
+        printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\n" | sudo tee "$SSHD_DROPIN" > /dev/null
+        SSHD_CHANGED=1
+        if ! sudo /usr/sbin/sshd -t; then
+            sudo rm -f "$SSHD_DROPIN"
+            echo "sshd: 設定が不正だったため drop-in を削除しました" 1>&2
+        fi
+    fi
+    # 実効値で確認する (sshd_config は先に書かれた値が勝つため、書いても効かない場合がある)
+    if [ "$SSHD_CHANGED" = "1" ]; then
+        if sudo /usr/sbin/sshd -T 2>/dev/null | grep -qx "passwordauthentication no" && sudo /usr/sbin/sshd -T 2>/dev/null | grep -qx "kbdinteractiveauthentication no"; then
+            echo "sshd: パスワード認証を無効化しました。反映にはリモートログインの入れ直しが必要です"
+        else
+            echo "sshd: 実効値が no になっていません。sshd_config 内の先行する明示設定が勝っている可能性があります" 1>&2
+        fi
+    fi
 fi
 
 ##### misc #####
