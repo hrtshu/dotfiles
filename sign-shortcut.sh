@@ -48,10 +48,16 @@ log() {
 
 cleanup() {
   [ -n "$WORK_DIR" ] && rm -rf "$WORK_DIR"
-  [ "$LOCKED" = "1" ] && rmdir "$LOCK_DIR" 2>/dev/null
+  if [ "$LOCKED" = "1" ]; then
+    rm -f "$LOCK_DIR/pid" 2>/dev/null
+    rmdir "$LOCK_DIR" 2>/dev/null
+  fi
   return 0
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'cleanup; exit 129' HUP
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 
 fail() {
   code="$1"; msg="$2"
@@ -60,8 +66,27 @@ fail() {
 }
 
 # ---- ロック (同時署名を直列化する。mkdir が原子的であることを利用) ----
+# ロック保持者の PID を $LOCK_DIR/pid に記録する。保持者が死んでいるロック、
+# および PID 記録の無いまま古くなったロックは stale として奪う
+# (回線切断等で cleanup が走らずに残ったロックで恒常的に詰まらないため)。
+lock_is_stale() {
+  stale_pid=""
+  [ -f "$LOCK_DIR/pid" ] && stale_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null)
+  if [ -n "$stale_pid" ]; then
+    kill -0 "$stale_pid" 2>/dev/null && return 1
+    return 0
+  fi
+  [ -n "$(find "$LOCK_DIR" -maxdepth 0 -mmin +2 2>/dev/null)" ]
+}
+
 waited=0
 while ! mkdir "$LOCK_DIR" 2>/dev/null; do
+  if lock_is_stale; then
+    log "stealing stale lock"
+    rm -f "$LOCK_DIR/pid" 2>/dev/null
+    rmdir "$LOCK_DIR" 2>/dev/null || rm -rf "$LOCK_DIR"
+    continue
+  fi
   if [ "$waited" -ge "$LOCK_WAIT" ]; then
     fail 4 "lock busy (手で消す場合は $LOCK_DIR を削除)"
   fi
@@ -69,6 +94,7 @@ while ! mkdir "$LOCK_DIR" 2>/dev/null; do
   waited=$((waited + 2))
 done
 LOCKED=1
+echo $$ > "$LOCK_DIR/pid"
 
 WORK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/shortcut-sign.XXXXXX") || fail 2 "mktemp failed"
 IN_FILE="$WORK_DIR/in.shortcut"
