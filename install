@@ -1,5 +1,15 @@
 #!/bin/bash
 
+case "${HRTSHU_ENV_TYPE:-}" in
+    work|personal)
+        export HRTSHU_ENV_TYPE
+        ;;
+    *)
+        echo "error: HRTSHU_ENV_TYPE must be work or personal" 1>&2
+        exit 1
+        ;;
+esac
+
 if [[ "$OSTYPE" == "darwin"* && "$(uname -m)" = "x86_64" ]]; then
     echo "error: Intel Mac (x86_64) detected. This dotfiles setup is primarily maintained for Apple Silicon (arm64)." 1>&2
     exit 1
@@ -190,6 +200,9 @@ if [ ! -f "$DEST_HOME/.profile_env" ]; then
 
 EOF
     chmod 600 "$DEST_HOME/.profile_env"
+fi
+if ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?HRTSHU_ENV_TYPE=' "$DEST_HOME/.profile_env"; then
+    printf 'export HRTSHU_ENV_TYPE="%s"\n' "$HRTSHU_ENV_TYPE" >> "$DEST_HOME/.profile_env"
 fi
 
 ##### brew #####
