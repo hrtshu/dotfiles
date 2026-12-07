@@ -1,0 +1,7 @@
+[settings]
+idiomatic_version_file_enable_tools = ["ruby", "node"]
+tool_update.global_auto = "24h"
+
+[bootstrap.services.mise-tool-update]
+builtin = "tool-update"
+environment = { RUBY_CONFIGURE_OPTS = "--enable-yjit" }

@@ -29,6 +29,7 @@ DOTFILES_FILES=(
     .ssh/config.d/git:ssh_config_git:600
     .config/alacritty/alacritty.toml
     .config/git/ignore:git_ignore
+    .config/mise/config.toml:.config/mise/config.toml
     .local/bin/get-login-pass.sh::700
     .local/bin/mac-cleanup::700
 )
@@ -234,8 +235,15 @@ fi
 
 ##### mise #####
 # バージョンは ~/.tool-versions で管理する（mise がそのまま読む）
-if command -v mise > /dev/null && [ -f "$DEST_HOME/.tool-versions" ]; then
-    (cd "$DEST_HOME" && mise install --yes)
+if command -v mise > /dev/null; then
+    if [ -f "$DEST_HOME/.tool-versions" ]; then
+        (cd "$DEST_HOME" && mise install --yes)
+    fi
+
+    if ! (cd "$DEST_HOME" && mise bootstrap services apply --yes); then
+        echo "error: unable to apply mise services" 1>&2
+        exit 1
+    fi
 fi
 
 ##### shell #####
