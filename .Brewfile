@@ -1,7 +1,7 @@
-profile = ENV["HRTSHU_ENV_TYPE"]
+profile = ENV["HOMEBREW_HRTSHU_ENV_TYPE"]
 
 unless %w[work personal].include?(profile)
-  raise "HRTSHU_ENV_TYPE must be work or personal"
+  raise "HOMEBREW_HRTSHU_ENV_TYPE must be work or personal"
 end
 
 tap "domt4/autoupdate"
