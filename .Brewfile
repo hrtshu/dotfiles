@@ -9,6 +9,7 @@ tap "hrtshu/tap"
 tap "teamookla/speedtest"
 tap "bufbuild/buf"
 
+# Common
 brew "bash"
 brew "bash-completion"
 brew "binutils"
@@ -17,8 +18,6 @@ brew "coreutils"
 brew "diffutils"
 brew "direnv"
 brew "displayplacer"
-# brew "docker" # caskのDockerと競合するのでcaskのものを使う
-# brew "docker-completion"
 brew "dos2unix"
 brew "fdupes"
 brew "ffmpeg"
@@ -34,11 +33,8 @@ brew "gnu-getopt"
 brew "grep"
 brew "iproute2mac"
 brew "jq"
-brew "kubectx"
-brew "kubernetes-cli"
 brew "lsof"
 brew "make"
-brew "mysql-client"
 brew "openssh"
 brew "openssl"
 brew "readline" # pythonのビルドに必要
@@ -52,7 +48,6 @@ brew "tmux"
 brew "tree"
 brew "unar"
 brew "unzip"
-brew "usbutils"
 brew "vim"
 brew "watch"
 brew "wget"
@@ -61,56 +56,71 @@ brew "mise"
 brew "teamookla/speedtest/speedtest"
 brew "rsync"
 brew "pv"
-brew "bufbuild/buf/buf"
+brew "ipcalc"
+brew "nmap"
+brew "socat"
+brew "sqlite"
+brew "mas"
+brew "hrtshu/tap/window-placer"
+brew "hrtshu/tap/chrome-tabbar-shortcut"
 
-# optional
-brew "awscli"
-brew "e2fsprogs"
+mas "Speedtest by Ookla", id: 1153157709
+mas "AS Timer", id: 512464723
+mas "Battery Monitor: Health, Info", id: 836505650
+
+# Common optional tools
 brew "exiftool"
 brew "gnupg"
 brew "gnutls"
-brew "gptfdisk"
-brew "ipcalc"
-brew "iperf3"
-brew "kustomize"
-brew "nmap"
-brew "smartmontools"
-brew "socat"
-brew "sqlite"
 brew "swift-format"
-brew "tor"
-brew "mas"
 
-# cask
+# Work
+if profile == "work"
+  brew "awscli"
+  brew "bufbuild/buf/buf"
+  brew "kubectx"
+  brew "kubernetes-cli"
+  brew "kustomize"
+  brew "mysql-client"
+
+  cask "slack"
+  cask "windows-app"
+  cask "altair-graphql-client"
+  cask "mysqlworkbench"
+end
+
+# Personal
+if profile == "personal"
+  brew "e2fsprogs"
+  brew "usbutils"
+  brew "gptfdisk"
+  brew "iperf3"
+  brew "smartmontools"
+  brew "tor"
+
+  cask "hhkb-studio"
+  cask "popclip"
+  cask "google-drive"
+  cask "onedrive"
+  cask "keepassxc"
+  cask "wireshark-app"
+  cask "cursor"
+end
+
+# Shared GUI apps
 cask "maccy"
 cask "monitorcontrol"
 cask "google-chrome"
-cask "cursor"
 cask "visual-studio-code"
-cask "slack"
-cask "windows-app"
 cask "postman"
-cask "altair-graphql-client"
-cask "mysqlworkbench"
-# cask "docker"
 cask "orbstack"
+
+# Disabled
+# brew "docker" # caskのDockerと競合するのでcaskのものを使う
+# brew "docker-completion"
+# cask "docker"
 # cask "android-studio"
 # cask "microsoft-excel"
 # cask "microsoft-word"
 # cask "microsoft-powerpoint"
 # cask "microsoft-edge"
-cask "keepassxc"
-cask "wireshark-app"
-cask "google-drive"
-cask "onedrive"
-cask "hhkb-studio"
-cask "popclip"
-
-# mas
-mas "Speedtest by Ookla", id: 1153157709
-mas "AS Timer", id: 512464723
-mas "Battery Monitor: Health, Info", id: 836505650
-
-# my tools
-brew "hrtshu/tap/window-placer"
-brew "hrtshu/tap/chrome-tabbar-shortcut"
