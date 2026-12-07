@@ -41,6 +41,7 @@ brew "readline" # pythonのビルドに必要
 brew "xz" # pythonのビルドに必要
 brew "zlib" # pythonのビルドに必要
 brew "p7zip"
+brew "python"
 brew "ruby" # 一応入れるが基本はmiseのものを使う
 brew "terminal-notifier"
 brew "tig"
@@ -76,8 +77,10 @@ brew "swift-format"
 
 # Work
 if profile == "work"
+  tap "datadog-labs/pack"
   brew "awscli"
   brew "bufbuild/buf/buf"
+  brew "datadog-labs/pack/pup"
   brew "kubectx"
   brew "kubernetes-cli"
   brew "kustomize"
@@ -87,6 +90,9 @@ if profile == "work"
   cask "windows-app"
   cask "altair-graphql-client"
   cask "mysqlworkbench"
+  cask "claude"
+  cask "claude-code"
+  cask "gcloud-cli"
 end
 
 # Personal
@@ -111,9 +117,11 @@ end
 cask "maccy"
 cask "monitorcontrol"
 cask "google-chrome"
+cask "alfred"
 cask "visual-studio-code"
 cask "postman"
 cask "orbstack"
+cask "notion"
 
 # Disabled
 # brew "docker" # caskのDockerと競合するのでcaskのものを使う
