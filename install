@@ -216,7 +216,7 @@ if command -v brew > /dev/null; then
     # analytics
     brew analytics off
 
-    brew trust hrtshu/tap domt4/autoupdate bufbuild/buf teamookla/speedtest/speedtest
+    brew trust hrtshu/tap domt4/autoupdate bufbuild/buf teamookla/speedtest/speedtest datadog-labs/pack
 
     # install packages
     brew update -q
