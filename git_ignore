@@ -2,3 +2,5 @@
 .vscode/launch.json
 .envrc
 **/.claude/settings.local.json
+**/.claude/.cc-writes/
+**/noai/
