@@ -68,6 +68,11 @@ brew "hrtshu/tap/chrome-tabbar-shortcut"
 mas "Speedtest by Ookla", id: 1153157709
 mas "AS Timer", id: 512464723
 mas "Battery Monitor: Health, Info", id: 836505650
+mas "iMovie", id: 408981434
+mas "Numbers", id: 361304891
+mas "Keynote", id: 361285480
+mas "Pages", id: 361309726
+mas "Xcode", id: 497799835
 
 # Common optional tools
 brew "exiftool"
