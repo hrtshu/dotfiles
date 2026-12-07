@@ -223,7 +223,7 @@ if command -v brew > /dev/null; then
     brew bundle check -q --no-upgrade --file="$DEST_HOME/.Brewfile" > /dev/null || brew bundle install --no-upgrade --file="$DEST_HOME/.Brewfile"
 
     # autoupdate
-    brew install -q zenity terminal-notifier # ensure installed
+    brew install -y -q zenity terminal-notifier # ensure installed
     brew autoupdate delete
     brew autoupdate start --upgrade --immediate
     # TODO: get-login-pass.sh を automations に移行する

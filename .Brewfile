@@ -64,6 +64,7 @@ brew "sqlite"
 brew "mas"
 brew "hrtshu/tap/window-placer"
 brew "hrtshu/tap/chrome-tabbar-shortcut"
+brew "zenity"
 
 mas "Speedtest by Ookla", id: 1153157709
 mas "AS Timer", id: 512464723
