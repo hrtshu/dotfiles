@@ -115,5 +115,6 @@ unset old_PATH x
 ##### alias #####
 # GNU系のコマンドが邪魔をしてmise install ruby xxxx等が失敗することがあるためこれで回避
 # miseのrustcが使えるように $HOME/.local/share/mise/shims を追加(rustcはyjitを有効にしたrubyのインストールで必要)
+alias brew='SUDO_ASKPASS="$HOME/.local/bin/get-login-pass.sh" brew'
 alias mise='PATH="$HOME/.local/share/mise/shims:$ORIG_PATH_WITH_BREW" RUBY_CONFIGURE_OPTS=--enable-yjit mise'
 alias bundle='PATH="$HOME/.local/share/mise/shims:$ORIG_PATH_WITH_BREW" bundle'
