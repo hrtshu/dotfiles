@@ -25,11 +25,18 @@ fi
 NOTIFICATION_GROUP_ID="$(uuidgen || echo get-login-pass)"
 
 DIALOG_TITLE="${1-password}"
+PARENT_PID="$PPID"
+PARENT_COMMAND="$(ps -p "$PARENT_PID" -o command= | fold -w 68 | sed '2,$s/^/  /')"
+DIALOG_TEXT="$(printf 'Parent PID: %s\nParent command:\n  %s' \
+    "$PARENT_PID" "$PARENT_COMMAND" |
+    sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')"
+NOTIFICATION_MESSAGE="$(printf 'Parent PID: %s, %s' \
+    "$PARENT_PID" "$PARENT_COMMAND")"
 
-[ -n "$NOTIFIER" ] && "$NOTIFIER" -group "$NOTIFICATION_GROUP_ID" -title "Password Required" -message "Please enter your password." -sound default
+[ -n "$NOTIFIER" ] && "$NOTIFIER" -group "$NOTIFICATION_GROUP_ID" -title "Password Required" -message "$NOTIFICATION_MESSAGE" -sound default
 
 EXIT_CODE=0
-if pass="$("$ZENITY" --password --title="$DIALOG_TITLE")"; then
+if pass="$("$ZENITY" --forms --title="$DIALOG_TITLE" --text="$DIALOG_TEXT" --add-password="パスワード")"; then
     echo "$pass"
 else
     EXIT_CODE=2
