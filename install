@@ -32,6 +32,7 @@ DOTFILES_FILES=(
     .config/mise/config.toml:.config/mise/config.toml
     .local/bin/get-login-pass.sh::700
     .local/bin/mac-cleanup::700
+    .local/bin/ssh-forced-log-wrapper.sh::700
 )
 DOTFILES_FILES_MAC=(
     .ssh/config.d/agent:ssh_config_agent:600
