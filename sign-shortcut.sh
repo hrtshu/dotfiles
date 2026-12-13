@@ -16,9 +16,20 @@
 #
 # 固定パラメータ (変更はこのファイル内だけ):
 #   署名モード anyone / 入力上限 20 MiB / 署名タイムアウト 180 秒
+#   全体タイムアウト 240 秒
+#
+# 全体ウォッチドッグ:
+#   起動直後にウォッチドッグを張り、全体の実行時間が全体タイムアウトを
+#   超えたらプロセスを SIGKILL で強制終了する。stdin 読み取りのように
+#   個別のタイムアウトを持たない箇所で固まっても、死んだプロセスが
+#   保持していたロックは次回実行時に stale として奪われるため、
+#   詰まりが恒常化しない。強制終了時は終了処理が走らず終了コードを
+#   残せないため、sign.log には起動時の "watchdog armed" の行だけが
+#   残り、OK / NG の行が無いことで発動を判別できる。
 #
 # 終了コード: 0=成功 / 2=入力不正 / 3=入力がplistでない / 4=ロック取得失敗
 #             5=署名失敗 / 6=タイムアウト / 7=出力検証失敗
+#             全体タイムアウト時は SIGKILL で終了し、終了コードは無い
 
 set -u
 
@@ -26,6 +37,7 @@ set -u
 MAX_BYTES=20971520          # 入力上限 20 MiB
 SIGN_TIMEOUT=180            # shortcuts sign の上限秒数
 LOCK_WAIT=120               # ロック待ち上限秒数
+TOTAL_TIMEOUT=240           # 全体の実行時間上限秒数 (ウォッチドッグ)
 MODE="anyone"               # 署名モード固定
 
 SHORTCUTS_BIN="${SHORTCUT_SIGN_SHORTCUTS_BIN:-/usr/bin/shortcuts}"
@@ -38,6 +50,7 @@ LOCK_DIR="$BASE_DIR/.sign.lock"
 
 WORK_DIR=""
 LOCKED=0
+WATCHDOG_PID=""
 
 log() {
   # ログはファイル + stderr のみ。stdout には絶対に書かない。
@@ -47,6 +60,10 @@ log() {
 }
 
 cleanup() {
+  if [ -n "$WATCHDOG_PID" ]; then
+    kill "$WATCHDOG_PID" 2>/dev/null
+    WATCHDOG_PID=""
+  fi
   [ -n "$WORK_DIR" ] && rm -rf "$WORK_DIR"
   if [ "$LOCKED" = "1" ]; then
     rm -f "$LOCK_DIR/pid" 2>/dev/null
@@ -58,6 +75,17 @@ trap cleanup EXIT
 trap 'cleanup; exit 129' HUP
 trap 'cleanup; exit 130' INT
 trap 'cleanup; exit 143' TERM
+
+# ---- 全体ウォッチドッグ ----
+# どこで固まっても全体タイムアウトで必ず死ぬようにする。サブシェル内の
+# $$ は起動したシェル自身の PID を指すため、そこへ SIGKILL を送る。
+# 正常終了時は cleanup がウォッチドッグを止める。
+(
+  sleep "$TOTAL_TIMEOUT"
+  kill -9 $$ 2>/dev/null
+) &
+WATCHDOG_PID=$!
+log "watchdog armed pid=$WATCHDOG_PID total_timeout=${TOTAL_TIMEOUT}s"
 
 fail() {
   code="$1"; msg="$2"
