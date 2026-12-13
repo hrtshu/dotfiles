@@ -80,10 +80,13 @@ trap 'cleanup; exit 143' TERM
 # どこで固まっても全体タイムアウトで必ず死ぬようにする。サブシェル内の
 # $$ は起動したシェル自身の PID を指すため、そこへ SIGKILL を送る。
 # 正常終了時は cleanup がウォッチドッグを止める。
+# ウォッチドッグの標準入出力は /dev/null へ逃がす。掴んだままだと、
+# SSH 経由の呼び出しで本体が終了してもチャネルが閉じず、呼び出し側が
+# ウォッチドッグの終了まで返ってこない。
 (
   sleep "$TOTAL_TIMEOUT"
   kill -9 $$ 2>/dev/null
-) &
+) </dev/null >/dev/null 2>&1 &
 WATCHDOG_PID=$!
 log "watchdog armed pid=$WATCHDOG_PID total_timeout=${TOTAL_TIMEOUT}s"
 
