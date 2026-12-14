@@ -70,10 +70,14 @@ mas "Speedtest by Ookla", id: 1153157709
 mas "AS Timer", id: 512464723
 mas "Battery Monitor: Health, Info", id: 836505650
 mas "iMovie", id: 408981434
-mas "Numbers", id: 361304891
-mas "Keynote", id: 361285480
-mas "Pages", id: 361309726
+mas "Numbers", id: 409203825
+mas "Keynote", id: 409183694
+mas "Pages", id: 409201541
 mas "Xcode", id: 497799835
+mas "Magnet", id: 441258766
+mas "KeePassium", id: 1435127111
+mas "The Unarchiver", id: 425424353
+mas "LINE", id: 539883307
 
 # Common optional tools
 brew "exiftool"
@@ -109,6 +113,10 @@ if profile == "personal"
   brew "iperf3"
   brew "smartmontools"
   brew "tor"
+  brew "yt-dlp"
+  brew "mtr"
+  brew "nload"
+  brew "doggo"
 
   cask "hhkb-studio"
   cask "popclip"
@@ -117,6 +125,9 @@ if profile == "personal"
   cask "keepassxc"
   cask "wireshark-app"
   cask "cursor"
+  cask "tailscale-app"
+  cask "cloudflare-warp"
+  cask "focus-sidebar"
 end
 
 # Shared GUI apps
@@ -128,6 +139,7 @@ cask "visual-studio-code"
 cask "postman"
 cask "orbstack"
 cask "notion"
+cask "soundsource"
 
 # Disabled
 # brew "docker" # caskのDockerと競合するのでcaskのものを使う
