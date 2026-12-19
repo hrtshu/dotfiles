@@ -37,6 +37,8 @@ DOTFILES_FILES=(
 DOTFILES_FILES_MAC=(
     .ssh/config.d/agent:ssh_config_agent:600
     .local/bin/sign-shortcut.sh::700
+    .local/bin/cmd-relay-mac-receiver.sh::700
+    .local/bin/allowlist.txt:cmd-relay-mac-receiver-allowlist.txt
 )
 
 VIMRUNTIME_REPO="https://github.com/hrtshu/vimrc.git"
